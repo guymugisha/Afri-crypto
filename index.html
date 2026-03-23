@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AfriCrypto — Crypto & Forex for Africa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- AUTH OVERLAY -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-box">
+      <div class="auth-logo">₿ AfriCrypto</div>
+      <p class="auth-tagline">Crypto markets. African currencies. Your way.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" id="registerTab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="loginForm">
+        <input type="text" id="loginUsername" class="auth-input" placeholder="Username" />
+        <input type="password" id="loginPassword" class="auth-input" placeholder="Password" />
+        <div id="loginError" class="auth-error"></div>
+        <button class="auth-btn" onclick="handleLogin()">Enter the Market →</button>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <input type="text" id="regUsername" class="auth-input" placeholder="Choose a username" />
+        <input type="password" id="regPassword" class="auth-input" placeholder="Choose a password" />
+        <input type="password" id="regConfirm" class="auth-input" placeholder="Confirm password" />
+        <div id="registerError" class="auth-error"></div>
+        <button class="auth-btn" onclick="handleRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" style="display:none;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-logo">₿ AfriCrypto</div>
+      <div class="nav-links">
+        <button class="nav-link active" onclick="showSection('dashboard')">Dashboard</button>
+        <button class="nav-link" onclick="showSection('converter')">Converter</button>
+        <button class="nav-link" onclick="showSection('favorites')">Favorites ★</button>
+      </div>
+      <div class="nav-user">
+        <span id="navUsername"></span>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- TICKER STRIP -->
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="tickerTrack">Loading market data...</div>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboardSection" class="section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Live Market</h1>
+          <p class="section-sub">Real-time crypto prices · Updated every 60s</p>
+        </div>
+        <div class="controls">
+          <input type="text" id="searchInput" class="search-box" placeholder="Search coin..." oninput="filterCoins()" />
+          <select id="currencySelect" class="select-box" onchange="changeCurrency()">
+            <option value="usd">USD $</option>
+            <option value="rwf">RWF ₣</option>
+            <option value="kes">KES KSh</option>
+            <option value="ngn">NGN ₦</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STATS STRIP -->
+      <div class="stats-strip">
+        <div class="stat-card" id="statBtc">
+          <span class="stat-label">Bitcoin</span>
+          <span class="stat-val" id="btcPrice">—</span>
+          <span class="stat-change" id="btcChange">—</span>
+        </div>
+        <div class="stat-card" id="statEth">
+          <span class="stat-label">Ethereum</span>
+          <span class="stat-val" id="ethPrice">—</span>
+          <span class="stat-change" id="ethChange">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Market Cap</span>
+          <span class="stat-val" id="totalMcap">—</span>
+          <span class="stat-change">Global</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">24h Volume</span>
+          <span class="stat-val" id="totalVol">—</span>
+          <span class="stat-change">Global</span>
+        </div>
+      </div>
+
+      <!-- SORT BAR -->
+      <div class="sort-bar">
+        <span>#</span>
+        <span class="sort-btn" onclick="sortBy('name')">Coin ↕</span>
+        <span class="sort-btn" onclick="sortBy('current_price')">Price ↕</span>
+        <span class="sort-btn" onclick="sortBy('price_change_percentage_24h')">24h % ↕</span>
+        <span class="sort-btn" onclick="sortBy('market_cap')">Market Cap ↕</span>
+        <span class="sort-btn" onclick="sortBy('total_volume')">Volume ↕</span>
+        <span>★</span>
+      </div>
+
+      <div id="coinsContainer" class="coins-container">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Fetching market data...</p>
+        </div>
+      </div>
+
+      <div id="errorState" class="error-state" style="display:none;">
+        <p>⚠ Could not load market data. Check your connection.</p>
+        <button class="retry-btn" onclick="loadCoins()">Retry</button>
+      </div>
+    </section>
+
+    <!-- CONVERTER SECTION -->
+    <section id="converterSection" class="section" style="display:none;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Converter</h1>
+          <p class="section-sub">Crypto & USD → African Currencies</p>
+        </div>
+      </div>
+
+      <div class="converter-grid">
+        <div class="converter-card">
+          <h2 class="conv-title">Crypto → African Currency</h2>
+          <div class="conv-row">
+            <input type="number" id="cryptoAmount" class="conv-input" placeholder="Amount" value="1" oninput="convertCrypto()" />
+            <select id="cryptoCoin" class="select-box" onchange="convertCrypto()">
+              <option value="">Select coin...</option>
+            </select>
+          </div>
+          <div class="conv-arrow">↓</div>
+          <select id="cryptoToCurrency" class="select-box" onchange="convertCrypto()">
+            <option value="rwf">RWF — Rwandan Franc</option>
+            <option value="kes">KES — Kenyan Shilling</option>
+            <option value="ngn">NGN — Nigerian Naira</option>
+            <option value="usd">USD — US Dollar</option>
+          </select>
+          <div id="cryptoResult" class="conv-result">Select a coin to convert</div>
+          <div id="cryptoRate" class="conv-rate"></div>
+        </div>
+
+        <div class="converter-card">
+          <h2 class="conv-title">Currency → Currency</h2>
+          <div class="conv-row">
+            <input type="number" id="fxAmount" class="conv-input" placeholder="Amount" value="100" oninput="convertFx()" />
+            <select id="fxFrom" class="select-box" onchange="convertFx()">
+              <option value="usd">USD</option>
+              <option value="rwf">RWF</option>
+              <option value="kes">KES</option>
+              <option value="ngn">NGN</option>
+            </select>
+          </div>
+          <div class="conv-arrow">↓</div>
+          <select id="fxTo" class="select-box" onchange="convertFx()">
+            <option value="rwf">RWF</option>
+            <option value="kes">KES</option>
+            <option value="ngn">NGN</option>
+            <option value="usd">USD</option>
+          </select>
+          <div id="fxResult" class="conv-result">Enter an amount to convert</div>
+          <div id="fxRate" class="conv-rate"></div>
+        </div>
+      </div>
+
+      <div class="rates-panel">
+        <h2 class="rates-title">Live African Forex Rates (vs USD)</h2>
+        <div class="rates-grid" id="ratesGrid">
+          <div class="loading-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAVORITES SECTION -->
+    <section id="favoritesSection" class="section" style="display:none;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Favorites</h1>
+          <p class="section-sub">Your saved coins</p>
+        </div>
+      </div>
+      <div id="favoritesContainer" class="coins-container">
+        <div class="empty-state">
+          <p>★ No favorites yet. Star coins from the dashboard!</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Market data by <a href="https://www.coingecko.com/en/api" target="_blank">CoinGecko API</a> · Forex data by <a href="https://www.exchangerate-api.com" target="_blank">ExchangeRate-API</a> · Built By GUY THE DEV THE BEST IN TOWN</p>
+    </footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
